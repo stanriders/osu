@@ -8,7 +8,6 @@ using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
-using osu.Framework.Localisation;
 using osu.Game.Configuration;
 using osu.Game.Localisation.HUD;
 using osu.Game.Localisation.SkinComponents;
@@ -24,7 +23,7 @@ namespace osu.Game.Skinning.Components
         [Resolved]
         private JudgementCountController judgementCountController { get; set; } = null!;
 
-        [SettingSource("Wireframe opacity", "Controls the opacity of the wireframes behind the digits.")]
+        [SettingSource(typeof(SkinnableComponentStrings), nameof(SkinnableComponentStrings.WireframeOpacity), nameof(SkinnableComponentStrings.WireframeOpacityDescription))]
         public BindableFloat WireframeOpacity { get; } = new BindableFloat(0.25f)
         {
             Precision = 0.01f,
@@ -39,7 +38,7 @@ namespace osu.Game.Skinning.Components
         public BindableBool ShowMaxJudgement { get; } = new BindableBool(true);
 
         [SettingSource(typeof(JudgementCounterDisplayStrings), nameof(JudgementCounterDisplayStrings.JudgementDisplayMode))]
-        public Bindable<DisplayMode> Mode { get; } = new Bindable<DisplayMode>();
+        public Bindable<JudgementCounterDisplay.DisplayMode> Mode { get; } = new Bindable<JudgementCounterDisplay.DisplayMode>();
 
         [SettingSource(typeof(JudgementCounterDisplayStrings), nameof(JudgementCounterDisplayStrings.FlowDirection))]
         public Bindable<Direction> FlowDirection { get; } = new Bindable<Direction>();
@@ -119,18 +118,19 @@ namespace osu.Game.Skinning.Components
                 return false;
 
             var hitResult = counter.Result.Types.First();
-            if (hitResult.IsBasic())
-                return true;
 
             switch (Mode.Value)
             {
-                case DisplayMode.Simple:
-                    return false;
+                case JudgementCounterDisplay.DisplayMode.MissesOnly:
+                    return hitResult.IsMiss();
 
-                case DisplayMode.Normal:
+                case JudgementCounterDisplay.DisplayMode.Simple:
+                    return hitResult.IsBasic();
+
+                case JudgementCounterDisplay.DisplayMode.Normal:
                     return !hitResult.IsBonus();
 
-                case DisplayMode.All:
+                case JudgementCounterDisplay.DisplayMode.All:
                     return true;
 
                 default:
@@ -151,18 +151,6 @@ namespace osu.Game.Skinning.Components
                 default:
                     throw new ArgumentOutOfRangeException(nameof(flow), flow, null);
             }
-        }
-
-        public enum DisplayMode
-        {
-            [LocalisableDescription(typeof(JudgementCounterDisplayStrings), nameof(JudgementCounterDisplayStrings.JudgementDisplayModeSimple))]
-            Simple,
-
-            [LocalisableDescription(typeof(JudgementCounterDisplayStrings), nameof(JudgementCounterDisplayStrings.JudgementDisplayModeNormal))]
-            Normal,
-
-            [LocalisableDescription(typeof(JudgementCounterDisplayStrings), nameof(JudgementCounterDisplayStrings.JudgementDisplayModeAll))]
-            All
         }
 
         public bool UsesFixedAnchor { get; set; }

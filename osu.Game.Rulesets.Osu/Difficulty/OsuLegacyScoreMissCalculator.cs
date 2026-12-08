@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using osu.Game.Rulesets.Difficulty.Utils;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Osu.Mods;
 using osu.Game.Rulesets.Scoring;
@@ -13,18 +14,20 @@ namespace osu.Game.Rulesets.Osu.Difficulty
 {
     public class OsuLegacyScoreMissCalculator
     {
-        private readonly ScoreInfo score;
+        private readonly IScoreInfo score;
+        private readonly Mod[] mods;
         private readonly OsuDifficultyAttributes attributes;
 
-        public OsuLegacyScoreMissCalculator(ScoreInfo scoreInfo, OsuDifficultyAttributes attributes)
+        public OsuLegacyScoreMissCalculator(IScoreInfo scoreInfo, Mod[] mods, OsuDifficultyAttributes attributes)
         {
             score = scoreInfo;
+            this.mods = mods;
             this.attributes = attributes;
         }
 
         public double Calculate()
         {
-            if (attributes.MaxCombo == 0 || score.LegacyTotalScore == null)
+            if (attributes.MaxCombo == 0 || score.LegacyTotalScore == null || score.LegacyTotalScore == 0)
                 return 0;
 
             double scoreV1Multiplier = attributes.LegacyScoreBaseMultiplier * getLegacyScoreMultiplier();
@@ -115,12 +118,16 @@ namespace osu.Game.Rulesets.Osu.Difficulty
 
             double missCount = 0;
 
+            // If sliders in the map are hard - it's likely for player to drop sliderends
+            // If map has easy sliders - it's more likely for player to sliderbreak
+            double likelyMissedSliderendPortion = 0.04 + 0.06 * DiffUtils.Pow(Math.Min(attributes.AimTopWeightedSliderFactor, 1), 2);
+
             // Consider that full combo is maximum combo minus dropped slider tails since they don't contribute to combo but also don't break it
-            // In classic scores we can't know the amount of dropped sliders so we estimate to 10% of all sliders on the map
-            double fullComboThreshold = attributes.MaxCombo - 0.1 * attributes.SliderCount;
+            // In classic scores we can't know the amount of dropped sliders so we estimate it
+            double fullComboThreshold = attributes.MaxCombo - Math.Min(4 + likelyMissedSliderendPortion * attributes.SliderCount, attributes.SliderCount);
 
             if (score.MaxCombo < fullComboThreshold)
-                missCount = Math.Pow(fullComboThreshold / Math.Max(1.0, score.MaxCombo), 2.5);
+                missCount = DiffUtils.Pow(fullComboThreshold / Math.Max(1.0, score.MaxCombo), 2.5);
 
             // In classic scores there can't be more misses than a sum of all non-perfect judgements
             missCount = Math.Min(missCount, totalImperfectHits);
@@ -146,11 +153,11 @@ namespace osu.Game.Rulesets.Osu.Difficulty
         /// </remarks>
         private double getLegacyScoreMultiplier()
         {
-            bool scoreV2 = score.Mods.Any(m => m is ModScoreV2);
+            bool scoreV2 = mods.Any(m => m is ModScoreV2);
 
             double multiplier = 1.0;
 
-            foreach (var mod in score.Mods)
+            foreach (var mod in mods)
             {
                 switch (mod)
                 {

@@ -55,7 +55,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators
 
             double flashlightRadius = flashlight_radius_before_scaling * flashlight.SizeMultiplier.Value;
             if (flashlight.ComboBasedSize.Value)
-                flashlightRadius *= getComboScaleFor(current.Index + 1);
+                flashlightRadius *= getComboScaleFor(current.Index + 1); // Index doesn't equal combo, but it's a worthy simplification.
 
             double angleRepeatCount = 0.0;
 

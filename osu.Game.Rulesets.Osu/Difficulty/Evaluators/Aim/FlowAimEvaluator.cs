@@ -42,14 +42,14 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             flowDifficulty *= calculateRhythmChangeBonus(osuCurrObj, osuLastObj);
             flowDifficulty *= calculateAngularVelocityBonus(osuCurrObj, osuLastObj);
 
-            flowDifficulty += calculateAcuteAngleBonus(
+            var acute = calculateAcuteAngleBonus(
                 osuCurrObj,
                 osuLastObj,
                 osuLastLastObj,
                 osuNextObj,
                 currVelocity);
 
-            flowDifficulty += calculateVelocityChangeBonus(
+            var velocity = calculateVelocityChangeBonus(
                 osuCurrObj,
                 osuLastObj,
                 currVelocity,
@@ -57,6 +57,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
                 currDistance,
                 calculateOverlapWeight(osuCurrObj, osuLastObj, osuLastLastObj),
                 withSliderTravelDistance);
+
+            flowDifficulty += Math.Max(acute, velocity);
 
             if (osuCurrObj.BaseObject is Slider slider && withSliderTravelDistance)
             {

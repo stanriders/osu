@@ -32,8 +32,10 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
             double currDistance = withSliderTravelDistance ? osuCurrObj.LazyJumpDistance : osuCurrObj.JumpDistance;
             double currVelocity = calculateCurrentVelocity(osuCurrObj, osuLastObj, currDistance, withSliderTravelDistance);
 
+            // Assume that the player always uses at least the full great hitwindow for the movement
+            double prevDelta = Math.Max(osuLastObj.AdjustedDeltaTime, osuLastObj.HitWindowGreat);
             double prevDistance = withSliderTravelDistance ? osuLastObj.LazyJumpDistance : osuLastObj.JumpDistance;
-            double prevVelocity = prevDistance / osuLastObj.AdjustedDeltaTime;
+            double prevVelocity = prevDistance / prevDelta;
 
             double snapDifficulty = currVelocity; // Start difficulty with regular velocity.
 
@@ -150,13 +152,16 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
 
         private static double calculateCurrentVelocity(OsuDifficultyHitObject osuCurrObj, OsuDifficultyHitObject osuLastObj, double currDistance, bool withSliderTravelDistance)
         {
-            double currVelocity = currDistance / osuCurrObj.AdjustedDeltaTime;
+            // Assume that the player always uses at least the full great hitwindow for the movement
+            double currentDelta = Math.Max(osuCurrObj.AdjustedDeltaTime, osuCurrObj.HitWindowGreat);
+
+            double currVelocity = currDistance / currentDelta;
 
             // If the last object is a slider, then we extend the travel velocity through the slider into the current object.
             if (osuLastObj.BaseObject is Slider && withSliderTravelDistance)
             {
                 double sliderDistance = osuLastObj.LazyTravelDistance + osuCurrObj.LazyJumpDistance;
-                currVelocity = Math.Max(currVelocity, sliderDistance / osuCurrObj.AdjustedDeltaTime);
+                currVelocity = Math.Max(currVelocity, sliderDistance / currentDelta);
             }
 
             return currVelocity;

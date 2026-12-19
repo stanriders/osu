@@ -35,7 +35,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
                 currDistance,
                 withSliderTravelDistance);
 
-            double prevVelocity = prevDistance / osuLastObj.AdjustedDeltaTime;
+            // Assume that the player always uses at least the full great hitwindow for the movement
+            double prevDelta = Math.Max(osuLastObj.AdjustedDeltaTime, osuLastObj.HitWindowGreat);
+            double prevVelocity = prevDistance / prevDelta;
 
             double flowDifficulty = currVelocity;
 
@@ -202,13 +204,16 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
 
         private static double calculateCurrentVelocity(OsuDifficultyHitObject current, OsuDifficultyHitObject previous, double currDistance, bool withSliderTravelDistance)
         {
-            double currVelocity = currDistance / current.AdjustedDeltaTime;
+            // Assume that the player always uses at least the full great hitwindow for the movement
+            double currentDelta = Math.Max(current.AdjustedDeltaTime, current.HitWindowGreat);
+
+            double currVelocity = currDistance / currentDelta;
 
             // If the last object is a slider, then we extend the travel velocity through the slider into the current object.
             if (previous.BaseObject is Slider && withSliderTravelDistance)
             {
                 double sliderDistance = previous.LazyTravelDistance + current.LazyJumpDistance;
-                currVelocity = Math.Max(currVelocity, sliderDistance / current.AdjustedDeltaTime);
+                currVelocity = Math.Max(currVelocity, sliderDistance / currentDelta);
             }
 
             return currVelocity;

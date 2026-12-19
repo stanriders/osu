@@ -39,7 +39,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Aim
 
             double flowDifficulty = currVelocity;
 
-            flowDifficulty *= calculateRhythmChangeBonus(osuCurrObj, osuLastObj);
+            //flowDifficulty *= calculateRhythmChangeBonus(osuCurrObj, osuLastObj);
             flowDifficulty *= calculateAngularVelocityBonus(osuCurrObj, osuLastObj);
 
             flowDifficulty += calculateAcuteAngleBonus(

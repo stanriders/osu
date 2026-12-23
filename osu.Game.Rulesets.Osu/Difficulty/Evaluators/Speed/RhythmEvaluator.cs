@@ -25,6 +25,9 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
             const int history_objects_max = 32;
             const double rhythm_overall_multiplier = 1.5;
 
+            var osuCurrObj = (OsuDifficultyHitObject)current;
+            var osuPrevObj = (OsuDifficultyHitObject?)osuCurrObj.Previous();
+
             double rhythmComplexitySum = 0;
 
             double deltaDifferenceEpsilon = ((OsuDifficultyHitObject)current).HitWindowGreat * 0.3;
@@ -156,9 +159,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                         if (!found && island.DeltaCount > 0)
                             islands.Add(island);
 
-                        // scale down the difficulty if the object is double-tappable
-                        effectiveDifficulty *= 1 - currObj.CalculateDoubleTapFeasibility(prevObj) * 0.75;
-
                         if (island.DeltaCount > 1)
                         {
                             rhythmComplexitySum += Math.Sqrt(effectiveDifficulty * startDifficulty) * currHistoricalDecay;
@@ -204,13 +204,16 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
             // If the current island is long we don't want the sum to have as big of an effect
             rhythmComplexitySum *= DiffUtils.ReverseLerp(island.DeltaCount, 22, 3);
 
+            // scale down the difficulty if the object is double-tappable
+            rhythmComplexitySum *= 1 - osuCurrObj.CalculateDoubleTapFeasibility(osuPrevObj);
+
             return Math.Sqrt(4 + rhythmComplexitySum * rhythm_overall_multiplier) / 2.0; // produces multiplier that can be applied to strain. range [1, infinity) (not really though)
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static double getEffectiveDifficulty(double deltaDifferenceRatio)
         {
-            const double rhythm_ratio_difficulty_multiplier = 20.0;
+            const double rhythm_ratio_difficulty_multiplier = 21.0;
 
             // Take only the fractional part of the value since we're only interested in punishing multiples
             double deltaDifferenceFraction = deltaDifferenceRatio - Math.Truncate(deltaDifferenceRatio);

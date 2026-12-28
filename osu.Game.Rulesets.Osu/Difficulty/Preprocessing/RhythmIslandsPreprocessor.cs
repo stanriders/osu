@@ -42,22 +42,23 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
                         // island is still progressing
                         currIsland.AddDelta(currDelta);
                     }
-                }
 
-                if (deltaDifference > deltaDifferenceEpsilon)
-                {
-                    currIsland = new Island(currDelta)
+                    if (deltaDifference > deltaDifferenceEpsilon)
                     {
-                        PreviousIsland = prevIsland
-                    };
+                        var newIsland = new Island(currDelta)
+                        {
+                            PreviousIsland = prevIsland
+                        };
 
-                    bool speedingUp = prevDelta > currDelta + deltaDifferenceEpsilon;
+                        bool speedingUp = prevDelta > currDelta + deltaDifferenceEpsilon;
 
-                    // FIXME: this is here just to preserve legacy values. it is incorrect.
-                    if (!speedingUp)
-                        prevIsland = currIsland;
+                        // FIXME: this is here just to preserve legacy values. it is incorrect.
+                        if (!speedingUp)
+                            prevIsland = currIsland;
 
-                    islands.Add(currIsland);
+                        currIsland = newIsland;
+                        islands.Add(currIsland);
+                    }
                 }
 
                 osuCurrObj.Island = currIsland;

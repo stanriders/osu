@@ -24,13 +24,13 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
 
         public Island(int delta)
         {
-            Delta = Math.Max(delta, OsuDifficultyHitObject.MIN_DELTA_TIME);
+            Delta = delta;
         }
 
         public void AddDelta(int delta)
         {
             if (Delta == int.MaxValue)
-                Delta = Math.Max(delta, OsuDifficultyHitObject.MIN_DELTA_TIME);
+                Delta = delta;
 
             DeltaCount++;
         }

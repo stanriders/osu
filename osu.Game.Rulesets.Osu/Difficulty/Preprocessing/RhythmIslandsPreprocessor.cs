@@ -14,7 +14,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             var islands = new List<Island>();
 
             Island? currIsland = null;
-            Island? prevIsland = null;
 
             foreach (var currObj in difficultyHitObjects)
             {
@@ -35,22 +34,25 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
                     currIsland = new Island(currDelta);
                     islands.Add(currIsland);
                 }
-                else if (deltaDifference <= deltaDifferenceEpsilon)
+                else
                 {
-                    // island is still progressing
-                    currIsland.AddDelta(currDelta);
-                }
-
-                if (deltaDifference > deltaDifferenceEpsilon)
-                {
-                    currIsland = new Island(currDelta)
+                    if (deltaDifference <= deltaDifferenceEpsilon)
                     {
-                        PreviousIsland = prevIsland
-                    };
+                        // island is still progressing
+                        currIsland.AddDelta(currDelta);
+                    }
 
-                    prevIsland = currIsland;
+                    if (deltaDifference > deltaDifferenceEpsilon)
+                    {
+                        var prevIsland = currIsland;
 
-                    islands.Add(currIsland);
+                        currIsland = new Island(currDelta)
+                        {
+                            PreviousIsland = prevIsland
+                        };
+
+                        islands.Add(currIsland);
+                    }
                 }
 
                 osuCurrObj.Island = currIsland;

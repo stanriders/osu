@@ -93,7 +93,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
                 effectiveDifficulty *= windowPenalty * differenceMultiplier;
 
-                var currIsland = prevObj.Island;
+                var currIsland = prevObj.Island; // FIXME: this is using prevObj to preserve legacy island behaviour
                 var prevIsland = currIsland?.PreviousIsland;
 
                 if (firstDeltaSwitch)
@@ -188,8 +188,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
             }
 
             // If the current island is long we don't want the sum to have as big of an effect
-            // FIXME: using IslandObjectIndex is incorrect. it is done this way to preserve legacy behaviour
-            rhythmComplexitySum *= DiffUtils.ReverseLerp(osuCurrObj.IslandObjectIndex ?? 1, 22, 3);
+            // FIXME: using IslandObjectIndex is incorrect. it is done this way to preserve legacy behaviour. it is also using prevObj because of how legacy island building worked
+            rhythmComplexitySum *= DiffUtils.ReverseLerp(prevObj?.IslandObjectIndex ?? 1, 22, 3);
 
             // Scale down the difficulty if the object is double-tappable. This is done outside the rhythm loop because doubletaps are usually contained in 1-note islands
             rhythmComplexitySum *= 1 - ((OsuDifficultyHitObject)current).CalculateDoubleTapFeasibility();

@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using osu.Game.Rulesets.Difficulty.Preprocessing;
+using osu.Game.Rulesets.Osu.Objects;
 
 namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
 {
@@ -16,49 +17,62 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
             Island? currIsland = null;
             Island? prevIsland = null;
 
+            bool firstDeltaSwitch = false;
+
             foreach (var currObj in difficultyHitObjects)
             {
                 var osuCurrObj = (OsuDifficultyHitObject)currObj;
                 var osuPrevObj = (OsuDifficultyHitObject?)currObj.Previous();
 
-                if (osuPrevObj == null)
+                if (osuCurrObj.BaseObject is Spinner || osuPrevObj == null || osuPrevObj.BaseObject is Spinner)
                     continue;
 
-                int currDelta = (int)osuCurrObj.DeltaTime;
-                int prevDelta = (int)osuPrevObj.DeltaTime;
+                double currDelta = osuCurrObj.DeltaTime;
+                double prevDelta = osuPrevObj.DeltaTime;
 
                 double deltaDifference = Math.Abs(prevDelta - currDelta);
                 double deltaDifferenceEpsilon = osuCurrObj.HitWindowGreat * 0.3;
 
                 if (currIsland == null)
                 {
-                    currIsland = new Island(currDelta);
+                    // first island in a map
+                    currIsland = new Island((int)currDelta);
                     islands.Add(currIsland);
+
+                    osuCurrObj.Island = currIsland;
+                    continue;
                 }
-                else
+
+                if (deltaDifference <= deltaDifferenceEpsilon)
                 {
-                    if (deltaDifference <= deltaDifferenceEpsilon)
+                    // island is still progressing
+                    currIsland.AddDelta((int)currDelta);
+                }
+                else if (firstDeltaSwitch)
+                {
+                    prevIsland = currIsland;
+                    currIsland = new Island((int)currDelta)
                     {
-                        // island is still progressing
-                        currIsland.AddDelta(currDelta);
-                    }
+                        PreviousIsland = prevIsland
+                    };
 
-                    if (deltaDifference > deltaDifferenceEpsilon)
+                    islands.Add(currIsland);
+
+                    if (prevDelta + deltaDifferenceEpsilon < currDelta) // we're slowing down, stop counting
+                        firstDeltaSwitch = false;
+                }
+                else if (prevDelta > currDelta + deltaDifferenceEpsilon) // we're speeding up
+                {
+                    // Begin counting island until we change speed again.
+                    firstDeltaSwitch = true;
+
+                    // FIXME: prevIsland isn't updated here to preserve legacy values.
+                    currIsland = new Island((int)currDelta)
                     {
-                        var newIsland = new Island(currDelta)
-                        {
-                            PreviousIsland = prevIsland
-                        };
+                        PreviousIsland = prevIsland
+                    };
 
-                        bool speedingUp = prevDelta > currDelta + deltaDifferenceEpsilon;
-
-                        // FIXME: this is here just to preserve legacy values. it is incorrect.
-                        if (!speedingUp)
-                            prevIsland = currIsland;
-
-                        currIsland = newIsland;
-                        islands.Add(currIsland);
-                    }
+                    islands.Add(currIsland);
                 }
 
                 osuCurrObj.Island = currIsland;

@@ -22,7 +22,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
             const int history_time_max = 5 * 1000; // 5 seconds
             const int history_objects_max = 32;
-            const double rhythm_overall_multiplier = 2.0;
+            const double rhythm_overall_multiplier = 1.8;
 
             var osuCurrObj = (OsuDifficultyHitObject)current;
             double rhythmComplexitySum = 0;
@@ -93,7 +93,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
                 effectiveDifficulty *= windowPenalty * differenceMultiplier;
 
-                var currIsland = currObj.Island;
+                var currIsland = prevObj.Island;
                 var prevIsland = currIsland?.PreviousIsland;
 
                 if (firstDeltaSwitch)
@@ -120,21 +120,21 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                                 effectiveDifficulty *= 0.5;
 
                             var iterationIsland = prevIsland;
-                            int occurrences = 0;
+                            int occurrences = 1;
 
-                            for (int j = 0; j < 5; j++)
+                            for (int j = 0; j < 3; j++)
                             {
-                                iterationIsland = iterationIsland.PreviousIsland;
+                                var prevIterationIsland = iterationIsland.PreviousIsland;
 
-                                if (iterationIsland == null)
+                                if (prevIterationIsland == null)
                                     break;
 
-                                if (iterationIsland.AlmostEquals(currIsland, deltaDifferenceEpsilon))
+                                if (iterationIsland.AlmostEquals(currIsland, deltaDifferenceEpsilon) && prevIterationIsland.AlmostEquals(currIsland, deltaDifferenceEpsilon))
                                 {
-                                    // what the fuck??
-                                    //if (prevIsland.AlmostEquals(currIsland, deltaDifferenceEpsilon))
-                                        occurrences++;
+                                    occurrences++;
                                 }
+
+                                iterationIsland = prevIterationIsland;
                             }
 
                             if (occurrences > 0)
@@ -150,29 +150,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                         if (isSpeedingUp)
                             effectiveDifficulty *= 0.65;
 
-                        /*
-                        bool found = false;
-                                                foreach (var existingIsland in islands)
-                                                {
-                                                    if (existingIsland.AlmostEquals(island, deltaDifferenceEpsilon))
-                                                    {
-                                                        // only increase island occurrences if they're going one after another
-                                                        if (previousIsland.AlmostEquals(island, deltaDifferenceEpsilon))
-                                                            existingIsland.Occurrences++;
-
-                                                        // repeated island (ex: triplet -> triplet)
-                                                        double power = DiffUtils.Logistic(island.Delta, maxValue: 2.75, multiplier: 0.24, midpointOffset: 58.33);
-                                                        effectiveDifficulty *= Math.Min(3.0 / existingIsland.Occurrences, DiffUtils.Pow(1.0 / existingIsland.Occurrences, power));
-
-                                                        found = true;
-                                                        break;
-                                                    }
-                                                }
-
-                                                if (!found && currObj.Island.DeltaCount > 0)
-                                                    islands.Add(island);
-                        */
-                        if (true)
+                        if (currIsland?.DeltaCount > 1)
                         {
                             rhythmComplexitySum += Math.Sqrt(effectiveDifficulty * startDifficulty) * currHistoricalDecay;
                         }

@@ -35,8 +35,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
                     currIsland = new Island(currDelta);
                     islands.Add(currIsland);
                 }
-
-                if (deltaDifference <= deltaDifferenceEpsilon)
+                else if (deltaDifference <= deltaDifferenceEpsilon)
                 {
                     // island is still progressing
                     currIsland.AddDelta(currDelta);

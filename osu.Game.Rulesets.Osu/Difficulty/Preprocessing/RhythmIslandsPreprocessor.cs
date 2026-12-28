@@ -40,6 +40,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
                     islands.Add(currIsland);
 
                     osuCurrObj.Island = currIsland;
+                    osuCurrObj.IslandObjectIndex = currIsland.DeltaCount;
                     continue;
                 }
 
@@ -76,6 +77,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
                 }
 
                 osuCurrObj.Island = currIsland;
+                osuCurrObj.IslandObjectIndex = currIsland.DeltaCount;
             }
         }
     }

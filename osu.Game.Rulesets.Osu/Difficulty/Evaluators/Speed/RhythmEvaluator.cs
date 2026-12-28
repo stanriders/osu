@@ -22,7 +22,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
             const int history_time_max = 5 * 1000; // 5 seconds
             const int history_objects_max = 32;
-            const double rhythm_overall_multiplier = 1.8;
+            const double rhythm_overall_multiplier = 1.6;
 
             var osuCurrObj = (OsuDifficultyHitObject)current;
             double rhythmComplexitySum = 0;
@@ -188,7 +188,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
             }
 
             // If the current island is long we don't want the sum to have as big of an effect
-            rhythmComplexitySum *= DiffUtils.ReverseLerp(osuCurrObj.Island?.DeltaCount ?? 1, 22, 3);
+            // FIXME: using IslandObjectIndex is incorrect. it is done this way to preserve legacy behaviour
+            rhythmComplexitySum *= DiffUtils.ReverseLerp(osuCurrObj.IslandObjectIndex ?? 1, 22, 3);
 
             // Scale down the difficulty if the object is double-tappable. This is done outside the rhythm loop because doubletaps are usually contained in 1-note islands
             rhythmComplexitySum *= 1 - ((OsuDifficultyHitObject)current).CalculateDoubleTapFeasibility();

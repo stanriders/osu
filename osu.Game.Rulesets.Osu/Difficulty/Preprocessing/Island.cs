@@ -20,11 +20,6 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         /// </summary>
         public int DeltaCount { get; private set; } = 1;
 
-        /// <summary>
-        /// How many times island already occured
-        /// </summary>
-        public int Occurrences { get; set; } = 1;
-
         public Island? PreviousIsland { get; set; }
 
         public Island(int delta)

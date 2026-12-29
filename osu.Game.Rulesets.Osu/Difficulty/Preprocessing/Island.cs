@@ -20,11 +20,17 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
         /// </summary>
         public int DeltaCount { get; private set; } = 1;
 
+        /// <summary>
+        /// Index of the first object in this island
+        /// </summary>
+        public int StartIndex { get; }
+
         public Island? PreviousIsland { get; set; }
 
-        public Island(int delta)
+        public Island(int delta, int startIndex)
         {
             Delta = delta;
+            StartIndex = startIndex;
         }
 
         public void AddDelta(int delta)

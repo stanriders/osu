@@ -22,7 +22,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
             const int history_time_max = 5 * 1000; // 5 seconds
             const int history_objects_max = 32;
-            const double rhythm_overall_multiplier = 1.6;
+            const double rhythm_overall_multiplier = 1.5;
 
             var osuCurrObj = (OsuDifficultyHitObject)current;
             double rhythmComplexitySum = 0;
@@ -42,6 +42,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
 
             OsuDifficultyHitObject prevObj = (OsuDifficultyHitObject)current.Previous(rhythmStart)!;
             OsuDifficultyHitObject prevPrevObj = (OsuDifficultyHitObject)current.Previous(rhythmStart + 1)!;
+
+            int historyStartIndex = current.Index - rhythmStart - 1;
 
             // we go from the furthest object back to the current one
             for (int i = rhythmStart; i > 0; i--)
@@ -96,6 +98,10 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                 var currIsland = prevObj.Island; // FIXME: this is using prevObj to preserve legacy island behaviour
                 var prevIsland = currIsland?.PreviousIsland;
 
+                // FIXME: ignore islands from before the history window to preserve legacy behaviour
+                if (prevIsland?.StartIndex <= historyStartIndex)
+                    prevIsland = null;
+
                 if (firstDeltaSwitch)
                 {
                     if (deltaDifference > deltaDifferenceEpsilon)
@@ -126,7 +132,8 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                             {
                                 var prevIterationIsland = iterationIsland.PreviousIsland;
 
-                                if (prevIterationIsland == null)
+                                // FIXME: ignore islands from before the history window to preserve legacy behaviour
+                                if (prevIterationIsland == null || prevIterationIsland.StartIndex <= historyStartIndex)
                                     break;
 
                                 if (iterationIsland.AlmostEquals(currIsland, deltaDifferenceEpsilon) && prevIterationIsland.AlmostEquals(currIsland, deltaDifferenceEpsilon))
@@ -137,7 +144,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                                 iterationIsland = prevIterationIsland;
                             }
 
-                            if (occurrences > 0)
+                            if (occurrences > 1)
                             {
                                 // repeated island (ex: triplet -> triplet)
                                 double power = DiffUtils.Logistic(currIsland.Delta, maxValue: 2.75, multiplier: 0.24, midpointOffset: 58.33);

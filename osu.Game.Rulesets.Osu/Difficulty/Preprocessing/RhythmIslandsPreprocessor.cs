@@ -36,7 +36,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
                 if (currIsland == null)
                 {
                     // first island in a map
-                    currIsland = new Island((int)currDelta);
+                    currIsland = new Island((int)currDelta, osuCurrObj.Index);
                     islands.Add(currIsland);
 
                     osuCurrObj.Island = currIsland;
@@ -52,7 +52,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
                 else if (firstDeltaSwitch)
                 {
                     prevIsland = currIsland;
-                    currIsland = new Island((int)currDelta)
+                    currIsland = new Island((int)currDelta, osuCurrObj.Index)
                     {
                         PreviousIsland = prevIsland
                     };
@@ -68,7 +68,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Preprocessing
                     firstDeltaSwitch = true;
 
                     // FIXME: prevIsland isn't updated here to preserve legacy values.
-                    currIsland = new Island((int)currDelta)
+                    currIsland = new Island((int)currDelta, osuCurrObj.Index)
                     {
                         PreviousIsland = prevIsland
                     };

@@ -128,7 +128,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                             var iterationIsland = prevIsland;
                             int occurrences = 1;
 
-                            for (int j = 0; j < 3; j++)
+                            for (int j = 0; j < 16; j++)
                             {
                                 var prevIterationIsland = iterationIsland.PreviousIsland;
 

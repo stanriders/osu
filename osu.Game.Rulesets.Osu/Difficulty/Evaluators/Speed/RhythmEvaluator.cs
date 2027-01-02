@@ -112,7 +112,7 @@ namespace osu.Game.Rulesets.Osu.Difficulty.Evaluators.Speed
                             effectiveDifficulty *= 0.5;
 
                         var iterationIsland = prevIsland;
-                        int occurrences = 0;
+                        int occurrences = 1;
 
                         for (int j = 0; j < 5; j++)
                         {
